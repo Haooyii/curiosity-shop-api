@@ -3,6 +3,6 @@ server:
 
 logging:
   level:
-    com.joyfe.library: debug
+    com.joyfe.curiosityshop: debug
   file:
-    name: logs/library-api.log
+    name: logs/curiosity-shop-api.log
