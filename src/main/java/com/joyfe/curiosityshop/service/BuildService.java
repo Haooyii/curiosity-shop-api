@@ -7,15 +7,18 @@ import com.joyfe.curiosityshop.dto.SectionRequest;
 import com.joyfe.curiosityshop.exception.BuildNotFoundException;
 import com.joyfe.curiosityshop.exception.HeroNotFoundException;
 import com.joyfe.curiosityshop.exception.InvalidBuildException;
+import com.joyfe.curiosityshop.exception.ItemNotFoundException;
 import com.joyfe.curiosityshop.mapper.BuildMapper;
 import com.joyfe.curiosityshop.model.Build;
 import com.joyfe.curiosityshop.model.BuildStatus;
 import com.joyfe.curiosityshop.model.BuildType;
 import com.joyfe.curiosityshop.model.Hero;
+import com.joyfe.curiosityshop.model.Item;
 import com.joyfe.curiosityshop.model.Section;
 import com.joyfe.curiosityshop.model.SectionKind;
 import com.joyfe.curiosityshop.repository.BuildRepository;
 import com.joyfe.curiosityshop.repository.HeroRepository;
+import com.joyfe.curiosityshop.repository.ItemRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -24,9 +27,12 @@ import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
-// Las reglas de las builds. Usa HeroRepository para comprobar el héroe y poner su nombre.
+// Las reglas de las builds. Usa HeroRepository e ItemRepository para comprobar que existen y poner sus datos.
 @Service
 public class BuildService {
 
@@ -36,11 +42,14 @@ public class BuildService {
 
     private final BuildRepository buildRepository;
     private final HeroRepository heroRepository;
+    private final ItemRepository itemRepository;
     private final BuildMapper buildMapper;
 
-    public BuildService(BuildRepository buildRepository, HeroRepository heroRepository, BuildMapper buildMapper) {
+    public BuildService(BuildRepository buildRepository, HeroRepository heroRepository,
+                        ItemRepository itemRepository, BuildMapper buildMapper) {
         this.buildRepository = buildRepository;
         this.heroRepository = heroRepository;
+        this.itemRepository = itemRepository;
         this.buildMapper = buildMapper;
     }
 
@@ -65,10 +74,11 @@ public class BuildService {
         return toResponse(getBuild(id));
     }
 
-    // Primero el 400 (datos mal) y después el 404 (héroe que no existe)
+    // Primero el 400 (datos mal) y después el 404 (héroe u objeto que no existe)
     public BuildResponse create(BuildRequest request) {
         validate(request);
         getHero(request.heroId());
+        checkItemsExist(request.sections());
         Build build = buildMapper.toEntity(buildRepository.nextId(), request, BuildStatus.DRAFT, LocalDateTime.now());
         Build saved = buildRepository.save(build);
         log.info("Alta de build: {} «{}» para el héroe {}", saved.id(), saved.title(), saved.heroId());
@@ -105,8 +115,17 @@ public class BuildService {
                 .orElseThrow(() -> new HeroNotFoundException(heroId));
     }
 
+    private void checkItemsExist(List<SectionRequest> sections) {
+        sections.stream()
+                .flatMap(section -> section.itemIds().stream())
+                .forEach(itemId -> itemRepository.findById(itemId)
+                        .orElseThrow(() -> new ItemNotFoundException(itemId)));
+    }
+
     private BuildResponse toResponse(Build build) {
-        return buildMapper.toResponse(build, getHero(build.heroId()));
+        Map<Long, Item> itemsById = itemRepository.findAll().stream()
+                .collect(Collectors.toMap(Item::id, Function.identity()));
+        return buildMapper.toResponse(build, getHero(build.heroId()), itemsById);
     }
 
     // ---------- Validaciones (400) ----------

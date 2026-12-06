@@ -3,6 +3,7 @@ package com.joyfe.curiosityshop;
 import com.joyfe.curiosityshop.repository.BookRepository;
 import com.joyfe.curiosityshop.repository.BuildRepository;
 import com.joyfe.curiosityshop.repository.HeroRepository;
+import com.joyfe.curiosityshop.repository.ItemRepository;
 import com.joyfe.curiosityshop.repository.MemberRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,13 +20,15 @@ public class DataLoader implements ApplicationRunner {
     private final BookRepository books;
     private final MemberRepository members;
     private final HeroRepository heroes;
+    private final ItemRepository items;
     private final BuildRepository builds;
 
     public DataLoader(BookRepository books, MemberRepository members, HeroRepository heroes,
-                      BuildRepository builds) {
+                      ItemRepository items, BuildRepository builds) {
         this.books = books;
         this.members = members;
         this.heroes = heroes;
+        this.items = items;
         this.builds = builds;
     }
 
@@ -33,8 +36,9 @@ public class DataLoader implements ApplicationRunner {
     public void run(ApplicationArguments args) {
         SampleData.load(books, members);
         SampleData.loadHeroes(heroes);
+        SampleData.loadItems(items);
         SampleData.loadBuilds(builds);
-        log.info("Datos de ejemplo cargados: {} libros, {} socios, {} héroes y {} builds",
-                books.count(), members.count(), heroes.count(), builds.count());
+        log.info("Datos de ejemplo cargados: {} libros, {} socios, {} héroes, {} objetos y {} builds",
+                books.count(), members.count(), heroes.count(), items.count(), builds.count());
     }
 }

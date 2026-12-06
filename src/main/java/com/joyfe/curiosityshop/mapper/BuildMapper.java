@@ -7,13 +7,21 @@ import com.joyfe.curiosityshop.dto.SectionResponse;
 import com.joyfe.curiosityshop.model.Build;
 import com.joyfe.curiosityshop.model.BuildStatus;
 import com.joyfe.curiosityshop.model.Hero;
+import com.joyfe.curiosityshop.model.Item;
 import com.joyfe.curiosityshop.model.Section;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 
 @Component
 public class BuildMapper {
+
+    private final ItemMapper itemMapper;
+
+    public BuildMapper(ItemMapper itemMapper) {
+        this.itemMapper = itemMapper;
+    }
 
     // id, estado y fecha no vienen en la petición: los decide el servicio
     public Build toEntity(Long id, BuildRequest request, BuildStatus status, LocalDateTime createdAt) {
@@ -21,11 +29,11 @@ public class BuildMapper {
                 request.sections().stream().map(this::toSection).toList());
     }
 
-    // Como LoanMapper: recibe también el héroe para poner su nombre
-    public BuildResponse toResponse(Build build, Hero hero) {
+    // Como LoanMapper: recibe también el héroe (para su nombre) y los objetos por id (para las secciones)
+    public BuildResponse toResponse(Build build, Hero hero, Map<Long, Item> itemsById) {
         return new BuildResponse(build.id(), build.title(), build.heroId(), hero.name(), build.type(),
                 build.status(), build.createdAt(),
-                build.sections().stream().map(this::toSectionResponse).toList());
+                build.sections().stream().map(section -> toSectionResponse(section, itemsById)).toList());
     }
 
     private Section toSection(SectionRequest request) {
@@ -33,7 +41,8 @@ public class BuildMapper {
         return new Section(request.kind(), request.name().strip(), description, request.itemIds());
     }
 
-    private SectionResponse toSectionResponse(Section section) {
-        return new SectionResponse(section.kind(), section.name(), section.description(), section.itemIds());
+    private SectionResponse toSectionResponse(Section section, Map<Long, Item> itemsById) {
+        return new SectionResponse(section.kind(), section.name(), section.description(),
+                section.itemIds().stream().map(id -> itemMapper.toSummary(itemsById.get(id))).toList());
     }
 }
