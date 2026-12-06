@@ -1,6 +1,7 @@
 package com.joyfe.curiosityshop;
 
 import com.joyfe.curiosityshop.repository.BookRepository;
+import com.joyfe.curiosityshop.repository.HeroRepository;
 import com.joyfe.curiosityshop.repository.MemberRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,15 +17,19 @@ public class DataLoader implements ApplicationRunner {
 
     private final BookRepository books;
     private final MemberRepository members;
+    private final HeroRepository heroes;
 
-    public DataLoader(BookRepository books, MemberRepository members) {
+    public DataLoader(BookRepository books, MemberRepository members, HeroRepository heroes) {
         this.books = books;
         this.members = members;
+        this.heroes = heroes;
     }
 
     @Override
     public void run(ApplicationArguments args) {
         SampleData.load(books, members);
-        log.info("Datos de ejemplo cargados: {} libros y {} socios", books.count(), members.count());
+        SampleData.loadHeroes(heroes);
+        log.info("Datos de ejemplo cargados: {} libros, {} socios y {} héroes",
+                books.count(), members.count(), heroes.count());
     }
 }
