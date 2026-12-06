@@ -3,11 +3,13 @@ package com.joyfe.curiosityshop.service;
 import com.joyfe.curiosityshop.dto.HeroRequest;
 import com.joyfe.curiosityshop.dto.HeroResponse;
 import com.joyfe.curiosityshop.exception.HeroAlreadyExistsException;
+import com.joyfe.curiosityshop.exception.HeroHasBuildsException;
 import com.joyfe.curiosityshop.exception.HeroNotFoundException;
 import com.joyfe.curiosityshop.exception.InvalidHeroException;
 import com.joyfe.curiosityshop.mapper.HeroMapper;
 import com.joyfe.curiosityshop.model.Hero;
 import com.joyfe.curiosityshop.model.HeroRole;
+import com.joyfe.curiosityshop.repository.BuildRepository;
 import com.joyfe.curiosityshop.repository.HeroRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,10 +24,12 @@ public class HeroService {
     private static final Logger log = LoggerFactory.getLogger(HeroService.class);
 
     private final HeroRepository heroRepository;
+    private final BuildRepository buildRepository;
     private final HeroMapper heroMapper;
 
-    public HeroService(HeroRepository heroRepository, HeroMapper heroMapper) {
+    public HeroService(HeroRepository heroRepository, BuildRepository buildRepository, HeroMapper heroMapper) {
         this.heroRepository = heroRepository;
+        this.buildRepository = buildRepository;
         this.heroMapper = heroMapper;
     }
 
@@ -55,8 +59,13 @@ public class HeroService {
         return heroMapper.toResponse(heroRepository.save(heroMapper.toEntity(id, request)));
     }
 
+    // No se borra un héroe con builds, borradores incluidos: se quedarían sin héroe
     public void delete(Long id) {
         getHero(id);
+        int builds = buildRepository.findByHeroId(id).size();
+        if (builds > 0) {
+            throw new HeroHasBuildsException(id, builds);
+        }
         heroRepository.deleteById(id);
         log.info("Baja de héroe: {}", id);
     }

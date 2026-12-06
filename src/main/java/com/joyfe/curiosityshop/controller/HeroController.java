@@ -1,8 +1,10 @@
 package com.joyfe.curiosityshop.controller;
 
+import com.joyfe.curiosityshop.dto.BuildResponse;
 import com.joyfe.curiosityshop.dto.HeroRequest;
 import com.joyfe.curiosityshop.dto.HeroResponse;
 import com.joyfe.curiosityshop.model.HeroRole;
+import com.joyfe.curiosityshop.service.BuildService;
 import com.joyfe.curiosityshop.service.HeroService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -27,9 +29,11 @@ import java.util.List;
 public class HeroController {
 
     private final HeroService heroService;
+    private final BuildService buildService;
 
-    public HeroController(HeroService heroService) {
+    public HeroController(HeroService heroService, BuildService buildService) {
         this.heroService = heroService;
+        this.buildService = buildService;
     }
 
     @GetMapping
@@ -40,6 +44,12 @@ public class HeroController {
     @GetMapping("/{id}")
     public HeroResponse findById(@PathVariable Long id) {
         return heroService.findById(id);
+    }
+
+    // Subrecurso: las builds de un héroe. Las da BuildService, que es quien sabe de builds.
+    @GetMapping("/{id}/builds")
+    public List<BuildResponse> builds(@PathVariable Long id) {
+        return buildService.findByHero(id);
     }
 
     @PostMapping

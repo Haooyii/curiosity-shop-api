@@ -1,16 +1,24 @@
 package com.joyfe.curiosityshop;
 
 import com.joyfe.curiosityshop.model.Book;
+import com.joyfe.curiosityshop.model.Build;
+import com.joyfe.curiosityshop.model.BuildStatus;
+import com.joyfe.curiosityshop.model.BuildType;
 import com.joyfe.curiosityshop.model.Genre;
 import com.joyfe.curiosityshop.model.Hero;
 import com.joyfe.curiosityshop.model.HeroRole;
 import com.joyfe.curiosityshop.model.Member;
 import com.joyfe.curiosityshop.model.MembershipType;
+import com.joyfe.curiosityshop.model.Section;
+import com.joyfe.curiosityshop.model.SectionKind;
 import com.joyfe.curiosityshop.repository.BookRepository;
+import com.joyfe.curiosityshop.repository.BuildRepository;
 import com.joyfe.curiosityshop.repository.HeroRepository;
 import com.joyfe.curiosityshop.repository.MemberRepository;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
 
 // Datos de prueba: los mismos libros y socios que en el módulo 04.
 // Los id de los socios los da el repositorio (M001, M002, M003), como hará la BD.
@@ -73,5 +81,39 @@ public final class SampleData {
                         + "enemigos al deslizarse, lo que le da a su equipo la ventaja de maniobrar para "
                         + "conseguirlo.",
                 HeroRole.SUPPORT, 830, LocalDate.of(2024, 8, 23), "/img/heroes/kelvin.webp"));
+    }
+
+    // 10 builds para los héroes 1 a 7; Kelvin (8) no tiene ninguna, para probar el DELETE con 204.
+    // Los objetos de las secciones se rellenan cuando exista el recurso Objeto.
+    public static void loadBuilds(BuildRepository builds) {
+        builds.save(build(builds.nextId(), "Muro de línea", 1L, BuildType.TANK, BuildStatus.PUBLISHED,
+                LocalDateTime.of(2026, 11, 2, 18, 30)));
+        builds.save(build(builds.nextId(), "Abrams cuerpo a cuerpo", 1L, BuildType.HYBRID, BuildStatus.PUBLISHED,
+                LocalDateTime.of(2026, 11, 9, 20, 15)));
+        builds.save(build(builds.nextId(), "Warden con espíritu", 2L, BuildType.SPIRIT, BuildStatus.PUBLISHED,
+                LocalDateTime.of(2026, 11, 5, 17, 0)));
+        builds.save(build(builds.nextId(), "Warden aguante", 2L, BuildType.TANK, BuildStatus.DRAFT,
+                LocalDateTime.of(2026, 11, 20, 22, 45)));
+        builds.save(build(builds.nextId(), "Haze de arma", 3L, BuildType.GUN, BuildStatus.PUBLISHED,
+                LocalDateTime.of(2026, 10, 28, 16, 10)));
+        builds.save(build(builds.nextId(), "Vindicta francotiradora", 4L, BuildType.GUN, BuildStatus.PUBLISHED,
+                LocalDateTime.of(2026, 11, 14, 19, 5)));
+        builds.save(build(builds.nextId(), "Infernus quemaduras", 5L, BuildType.SPIRIT, BuildStatus.PUBLISHED,
+                LocalDateTime.of(2026, 11, 18, 21, 30)));
+        builds.save(build(builds.nextId(), "Lash en el aire", 6L, BuildType.HYBRID, BuildStatus.DRAFT,
+                LocalDateTime.of(2026, 11, 25, 12, 0)));
+        builds.save(build(builds.nextId(), "Dynamo apoyo", 7L, BuildType.SPIRIT, BuildStatus.PUBLISHED,
+                LocalDateTime.of(2026, 11, 22, 18, 20)));
+        builds.save(build(builds.nextId(), "Dynamo resistente", 7L, BuildType.TANK, BuildStatus.PUBLISHED,
+                LocalDateTime.of(2026, 12, 1, 10, 40)));
+    }
+
+    private static Build build(Long id, String title, Long heroId, BuildType type, BuildStatus status,
+                               LocalDateTime createdAt) {
+        List<Section> sections = List.of(
+                new Section(SectionKind.EARLY, "Early Game", "", List.of()),
+                new Section(SectionKind.MID, "Mid Game", "", List.of()),
+                new Section(SectionKind.LATE, "Late Game", "", List.of()));
+        return new Build(id, title, heroId, type, status, createdAt, sections);
     }
 }
