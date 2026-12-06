@@ -2,12 +2,14 @@ package com.joyfe.curiosityshop.controller;
 
 import com.joyfe.curiosityshop.dto.BuildRequest;
 import com.joyfe.curiosityshop.dto.BuildResponse;
+import com.joyfe.curiosityshop.dto.BuildStatusChange;
 import com.joyfe.curiosityshop.model.BuildType;
 import com.joyfe.curiosityshop.service.BuildService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -50,6 +52,12 @@ public class BuildController {
                 .buildAndExpand(created.id())
                 .toUri();
         return ResponseEntity.created(location).body(created);
+    }
+
+    // PATCH /api/v1/builds/1  {"status": "PUBLISHED"}: solo cambia el estado
+    @PatchMapping("/{id}")
+    public BuildResponse changeStatus(@PathVariable Long id, @RequestBody BuildStatusChange change) {
+        return buildService.changeStatus(id, change);
     }
 
     @DeleteMapping("/{id}")

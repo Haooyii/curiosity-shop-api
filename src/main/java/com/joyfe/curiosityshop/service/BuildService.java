@@ -2,6 +2,7 @@ package com.joyfe.curiosityshop.service;
 
 import com.joyfe.curiosityshop.dto.BuildRequest;
 import com.joyfe.curiosityshop.dto.BuildResponse;
+import com.joyfe.curiosityshop.dto.BuildStatusChange;
 import com.joyfe.curiosityshop.dto.SectionRequest;
 import com.joyfe.curiosityshop.exception.BuildNotFoundException;
 import com.joyfe.curiosityshop.exception.HeroNotFoundException;
@@ -11,6 +12,7 @@ import com.joyfe.curiosityshop.model.Build;
 import com.joyfe.curiosityshop.model.BuildStatus;
 import com.joyfe.curiosityshop.model.BuildType;
 import com.joyfe.curiosityshop.model.Hero;
+import com.joyfe.curiosityshop.model.Section;
 import com.joyfe.curiosityshop.model.SectionKind;
 import com.joyfe.curiosityshop.repository.BuildRepository;
 import com.joyfe.curiosityshop.repository.HeroRepository;
@@ -73,6 +75,20 @@ public class BuildService {
         return toResponse(saved);
     }
 
+    // PATCH: publicar o volver a borrador. Primero el 404 (no existe) y después el 400.
+    public BuildResponse changeStatus(Long id, BuildStatusChange change) {
+        Build build = getBuild(id);
+        if (change.status() == null) {
+            throw new InvalidBuildException("Falta el estado: DRAFT o PUBLISHED");
+        }
+        if (change.status() == BuildStatus.PUBLISHED) {
+            checkCanBePublished(build);
+        }
+        Build saved = buildRepository.save(build.withStatus(change.status()));
+        log.info("Build {} pasa a {}", id, saved.status());
+        return toResponse(saved);
+    }
+
     public void delete(Long id) {
         getBuild(id);
         buildRepository.deleteById(id);
@@ -94,6 +110,15 @@ public class BuildService {
     }
 
     // ---------- Validaciones (400) ----------
+
+    // Para publicar, EARLY, MID y LATE necesitan al menos un objeto
+    private void checkCanBePublished(Build build) {
+        for (Section section : build.sections()) {
+            if (section.kind().isMain() && section.itemIds().isEmpty()) {
+                throw new InvalidBuildException("Para publicar, «" + section.name() + "» necesita al menos un objeto");
+            }
+        }
+    }
 
     private void validate(BuildRequest request) {
         if (request.title() == null || request.title().strip().length() < 3 || request.title().strip().length() > 80) {
