@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -32,10 +33,11 @@ public class BuildController {
         this.buildService = buildService;
     }
 
-    // GET /api/v1/builds?type=TANK; sin type salen todas
+    // GET /api/v1/builds?type=TANK&heroId=1; los dos filtros son opcionales y se pueden combinar
     @GetMapping
-    public List<BuildResponse> findAll(@RequestParam(required = false) BuildType type) {
-        return buildService.findAll(type);
+    public List<BuildResponse> findAll(@RequestParam(required = false) BuildType type,
+                                       @RequestParam(required = false) Long heroId) {
+        return buildService.findAll(type, heroId);
     }
 
     @GetMapping("/{id}")
@@ -52,6 +54,11 @@ public class BuildController {
                 .buildAndExpand(created.id())
                 .toUri();
         return ResponseEntity.created(location).body(created);
+    }
+
+    @PutMapping("/{id}")
+    public BuildResponse replace(@PathVariable Long id, @RequestBody BuildRequest request) {
+        return buildService.replace(id, request);
     }
 
     // PATCH /api/v1/builds/1  {"status": "PUBLISHED"}: solo cambia el estado

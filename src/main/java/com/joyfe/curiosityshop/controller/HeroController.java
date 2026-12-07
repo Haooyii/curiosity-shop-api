@@ -3,6 +3,7 @@ package com.joyfe.curiosityshop.controller;
 import com.joyfe.curiosityshop.dto.BuildResponse;
 import com.joyfe.curiosityshop.dto.HeroRequest;
 import com.joyfe.curiosityshop.dto.HeroResponse;
+import com.joyfe.curiosityshop.dto.HeroStatsResponse;
 import com.joyfe.curiosityshop.model.HeroRole;
 import com.joyfe.curiosityshop.service.BuildService;
 import com.joyfe.curiosityshop.service.HeroService;
@@ -50,6 +51,12 @@ public class HeroController {
     @GetMapping("/{id}/builds")
     public List<BuildResponse> builds(@PathVariable Long id) {
         return buildService.findByHero(id);
+    }
+
+    // Ampliación 11: resumen de sus builds calculado con Streams
+    @GetMapping("/{id}/stats")
+    public HeroStatsResponse stats(@PathVariable Long id) {
+        return buildService.statsForHero(id);
     }
 
     @PostMapping

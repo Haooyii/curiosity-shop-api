@@ -3,6 +3,8 @@ package com.joyfe.curiosityshop.service;
 import com.joyfe.curiosityshop.dto.BuildRequest;
 import com.joyfe.curiosityshop.dto.BuildResponse;
 import com.joyfe.curiosityshop.dto.BuildStatusChange;
+import com.joyfe.curiosityshop.dto.HeroStatsResponse;
+import com.joyfe.curiosityshop.dto.ItemUsageResponse;
 import com.joyfe.curiosityshop.dto.SectionRequest;
 import com.joyfe.curiosityshop.exception.BuildNotFoundException;
 import com.joyfe.curiosityshop.exception.HeroNotFoundException;
@@ -25,6 +27,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +42,7 @@ public class BuildService {
     private static final Logger log = LoggerFactory.getLogger(BuildService.class);
 
     private static final int MAX_CUSTOM_SECTIONS = 5;
+    private static final int MOST_USED_ITEMS = 5;
 
     private final BuildRepository buildRepository;
     private final HeroRepository heroRepository;
@@ -53,10 +57,12 @@ public class BuildService {
         this.buildMapper = buildMapper;
     }
 
-    // Sin filtro salen todas, borradores incluidos (plan, bloque 1). Las más recientes primero.
-    public List<BuildResponse> findAll(BuildType type) {
+    // Dos filtros opcionales que se pueden combinar (ampliación A4): cada uno solo se aplica si viene.
+    // Sin filtros salen todas, borradores incluidos (plan, bloque 1). Las más recientes primero.
+    public List<BuildResponse> findAll(BuildType type, Long heroId) {
         return buildRepository.findAll().stream()
                 .filter(build -> type == null || build.type() == type)
+                .filter(build -> heroId == null || build.heroId().equals(heroId))
                 .sorted(Comparator.comparing(Build::createdAt).reversed())
                 .map(this::toResponse)
                 .toList();
@@ -74,6 +80,39 @@ public class BuildService {
         return toResponse(getBuild(id));
     }
 
+    // Ampliación 11: cuántas builds tiene, cuántas de cada tipo y los objetos más usados
+    public HeroStatsResponse statsForHero(Long heroId) {
+        Hero hero = getHero(heroId);
+        List<Build> builds = buildRepository.findByHeroId(heroId);
+
+        // Los cuatro tipos siempre aparecen, aunque sea con 0 (EnumMap los guarda en orden)
+        Map<BuildType, Long> buildsByType = new EnumMap<>(BuildType.class);
+        for (BuildType type : BuildType.values()) {
+            buildsByType.put(type, builds.stream().filter(build -> build.type() == type).count());
+        }
+
+        // Cada objeto cuenta una vez por build, aunque esté en dos secciones de la misma
+        Map<Long, Long> usesByItem = builds.stream()
+                .flatMap(build -> build.sections().stream()
+                        .flatMap(section -> section.itemIds().stream())
+                        .distinct())
+                .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
+
+        List<ItemUsageResponse> mostUsedItems = usesByItem.entrySet().stream()
+                .sorted(Map.Entry.<Long, Long>comparingByValue().reversed()
+                        .thenComparing(Map.Entry.comparingByKey()))
+                .limit(MOST_USED_ITEMS)
+                .map(entry -> {
+                    Item item = itemRepository.findById(entry.getKey())
+                            .orElseThrow(() -> new ItemNotFoundException(entry.getKey()));
+                    return new ItemUsageResponse(item.id(), item.name(), item.nameEs(), item.imageUrl(),
+                            entry.getValue());
+                })
+                .toList();
+
+        return new HeroStatsResponse(heroId, hero.name(), builds.size(), buildsByType, mostUsedItems);
+    }
+
     // Primero el 400 (datos mal) y después el 404 (héroe u objeto que no existe)
     public BuildResponse create(BuildRequest request) {
         validate(request);
@@ -82,6 +121,22 @@ public class BuildService {
         Build build = buildMapper.toEntity(buildRepository.nextId(), request, BuildStatus.DRAFT, LocalDateTime.now());
         Build saved = buildRepository.save(build);
         log.info("Alta de build: {} «{}» para el héroe {}", saved.id(), saved.title(), saved.heroId());
+        return toResponse(saved);
+    }
+
+    // PUT (ampliación 13): reemplaza título, héroe, tipo y secciones. Conserva id, estado y fecha.
+    // Si ya está publicada, tiene que seguir cumpliendo lo necesario para publicar.
+    public BuildResponse replace(Long id, BuildRequest request) {
+        Build current = getBuild(id);
+        validate(request);
+        getHero(request.heroId());
+        checkItemsExist(request.sections());
+        Build updated = buildMapper.toEntity(id, request, current.status(), current.createdAt());
+        if (updated.status() == BuildStatus.PUBLISHED) {
+            checkCanBePublished(updated);
+        }
+        Build saved = buildRepository.save(updated);
+        log.info("Build {} modificada", id);
         return toResponse(saved);
     }
 
