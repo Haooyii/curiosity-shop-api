@@ -7,7 +7,7 @@ import java.util.List;
 public record Build(Long id, String title, Long heroId, BuildType type, BuildStatus status,
                     LocalDateTime createdAt, List<Section> sections) {
 
-    // Inmutable, como Loan.returnedOn: cambiar el estado crea una Build nueva
+    // Inmutable, como Loan.returnedOn en la solución 06.06: cambiar el estado crea una Build nueva
     public Build withStatus(BuildStatus newStatus) {
         return new Build(id, title, heroId, type, newStatus, createdAt, sections);
     }

@@ -1,10 +1,8 @@
 package com.joyfe.curiosityshop;
 
-import com.joyfe.curiosityshop.repository.BookRepository;
 import com.joyfe.curiosityshop.repository.BuildRepository;
 import com.joyfe.curiosityshop.repository.HeroRepository;
 import com.joyfe.curiosityshop.repository.ItemRepository;
-import com.joyfe.curiosityshop.repository.MemberRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
@@ -17,16 +15,11 @@ public class DataLoader implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DataLoader.class);
 
-    private final BookRepository books;
-    private final MemberRepository members;
     private final HeroRepository heroes;
     private final ItemRepository items;
     private final BuildRepository builds;
 
-    public DataLoader(BookRepository books, MemberRepository members, HeroRepository heroes,
-                      ItemRepository items, BuildRepository builds) {
-        this.books = books;
-        this.members = members;
+    public DataLoader(HeroRepository heroes, ItemRepository items, BuildRepository builds) {
         this.heroes = heroes;
         this.items = items;
         this.builds = builds;
@@ -34,11 +27,10 @@ public class DataLoader implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        SampleData.load(books, members);
         SampleData.loadHeroes(heroes);
         SampleData.loadItems(items);
         SampleData.loadBuilds(builds);
-        log.info("Datos de ejemplo cargados: {} libros, {} socios, {} héroes, {} objetos y {} builds",
-                books.count(), members.count(), heroes.count(), items.count(), builds.count());
+        log.info("Datos de ejemplo cargados: {} héroes, {} objetos y {} builds",
+                heroes.count(), items.count(), builds.count());
     }
 }

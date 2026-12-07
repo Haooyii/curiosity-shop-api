@@ -1,44 +1,26 @@
 package com.joyfe.curiosityshop;
 
-import com.joyfe.curiosityshop.model.Book;
 import com.joyfe.curiosityshop.model.Build;
 import com.joyfe.curiosityshop.model.BuildStatus;
 import com.joyfe.curiosityshop.model.BuildType;
-import com.joyfe.curiosityshop.model.Genre;
 import com.joyfe.curiosityshop.model.Hero;
 import com.joyfe.curiosityshop.model.HeroRole;
 import com.joyfe.curiosityshop.model.Item;
 import com.joyfe.curiosityshop.model.ItemCategory;
-import com.joyfe.curiosityshop.model.Member;
-import com.joyfe.curiosityshop.model.MembershipType;
 import com.joyfe.curiosityshop.model.Section;
 import com.joyfe.curiosityshop.model.SectionKind;
-import com.joyfe.curiosityshop.repository.BookRepository;
 import com.joyfe.curiosityshop.repository.BuildRepository;
 import com.joyfe.curiosityshop.repository.HeroRepository;
 import com.joyfe.curiosityshop.repository.ItemRepository;
-import com.joyfe.curiosityshop.repository.MemberRepository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
-// Datos de prueba: los mismos libros y socios que en el módulo 04.
-// Los id de los socios los da el repositorio (M001, M002, M003), como hará la BD.
+// Datos de ejemplo: 8 héroes, 24 objetos y 10 builds. Los id los da cada repositorio con nextId().
 public final class SampleData {
 
     private SampleData() {
-    }
-
-    public static void load(BookRepository books, MemberRepository members) {
-        books.save(new Book("9788437604947", "Cien años de soledad", "Gabriel García Márquez", Genre.NOVEL, 2));
-        books.save(new Book("9788424116378", "Don Quijote de la Mancha", "Miguel de Cervantes", Genre.NOVEL, 3));
-        books.save(new Book("9788437602578", "Veinte poemas de amor", "Pablo Neruda", Genre.POETRY, 1));
-        books.save(new Book("9788420671963", "El mundo de Sofía", "Jostein Gaarder", Genre.ESSAY, 0));
-        books.save(new Book("9788467031744", "Sapiens", "Yuval Noah Harari", Genre.ESSAY, 4));
-        members.save(new Member(members.nextId(), "Ana López", "ana@example.com", MembershipType.STUDENT));
-        members.save(new Member(members.nextId(), "Luis Pérez", "luis@example.com", MembershipType.TEACHER));
-        members.save(new Member(members.nextId(), "Eva Ruiz", "eva@example.com", MembershipType.VISITOR));
     }
 
     public static void loadHeroes(HeroRepository heroes) {
