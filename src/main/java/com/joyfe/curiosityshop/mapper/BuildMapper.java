@@ -31,7 +31,7 @@ public class BuildMapper {
 
     // Como LoanMapper en la solución 06.06: recibe también el héroe (para su nombre) y los objetos por id (para las secciones)
     public BuildResponse toResponse(Build build, Hero hero, Map<Long, Item> itemsById) {
-        return new BuildResponse(build.id(), build.title(), build.heroId(), hero.name(), build.type(),
+        return new BuildResponse(build.id(), build.title(), build.heroId(), hero.name(), hero.imageUrl(), build.type(),
                 build.status(), build.createdAt(),
                 build.sections().stream().map(section -> toSectionResponse(section, itemsById)).toList());
     }
