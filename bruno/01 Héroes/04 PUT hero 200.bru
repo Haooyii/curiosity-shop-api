@@ -1,0 +1,26 @@
+meta {
+  name: 04 PUT hero 200
+  type: http
+  seq: 10
+}
+
+put {
+  url: {{baseUrl}}/heroes/9
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Paradox",
+    "description": "Manipula el tiempo para atrapar a sus enemigos.",
+    "role": "SOFT_CARRY",
+    "baseHealth": 725,
+    "releaseDate": "2024-08-23",
+    "imageUrl": "/img/heroes/paradox.webp"
+  }
+}
+
+assert {
+  res.status: eq 200
+}

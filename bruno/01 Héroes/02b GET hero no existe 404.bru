@@ -1,0 +1,15 @@
+meta {
+  name: 02b GET hero no existe 404
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/heroes/99
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+}

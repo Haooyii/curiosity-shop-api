@@ -1,0 +1,29 @@
+meta {
+  name: 17c PUT item no existe 404
+  type: http
+  seq: 12
+}
+
+put {
+  url: {{baseUrl}}/items/99
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Quick Draw",
+    "nameEs": "Desenfunde Rápido",
+    "description": "Objeto de prueba.",
+    "category": "WEAPON",
+    "cost": 1600,
+    "imageUrl": "/img/items/quick-draw.webp",
+    "componentIds": [
+      1
+    ]
+  }
+}
+
+assert {
+  res.status: eq 404
+}

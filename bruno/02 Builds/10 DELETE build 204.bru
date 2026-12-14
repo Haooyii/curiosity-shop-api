@@ -1,0 +1,15 @@
+meta {
+  name: 10 DELETE build 204
+  type: http
+  seq: 15
+}
+
+delete {
+  url: {{baseUrl}}/builds/11
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 204
+}

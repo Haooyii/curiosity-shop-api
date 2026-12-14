@@ -1,0 +1,29 @@
+meta {
+  name: 16c POST item componente más caro 400
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/items
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "X",
+    "nameEs": "Desenfunde Rápido",
+    "description": "Objeto de prueba.",
+    "category": "WEAPON",
+    "cost": 1600,
+    "imageUrl": "/img/items/quick-draw.webp",
+    "componentIds": [
+      5
+    ]
+  }
+}
+
+assert {
+  res.status: eq 400
+}

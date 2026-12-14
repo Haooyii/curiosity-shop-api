@@ -1,0 +1,21 @@
+meta {
+  name: 12c PATCH publicar sin objetos 400
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/builds/4
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "status": "PUBLISHED"
+  }
+}
+
+assert {
+  res.status: eq 400
+}

@@ -1,0 +1,26 @@
+meta {
+  name: 04d PUT hero nombre de otro 409
+  type: http
+  seq: 13
+}
+
+put {
+  url: {{baseUrl}}/heroes/9
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Haze",
+    "description": "Manipula el tiempo para atrapar a sus enemigos.",
+    "role": "SOFT_CARRY",
+    "baseHealth": 700,
+    "releaseDate": "2024-08-23",
+    "imageUrl": "/img/heroes/paradox.webp"
+  }
+}
+
+assert {
+  res.status: eq 409
+}

@@ -1,0 +1,21 @@
+meta {
+  name: 12b PATCH build publicar 200
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{baseUrl}}/builds/1
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "status": "PUBLISHED"
+  }
+}
+
+assert {
+  res.status: eq 200
+}

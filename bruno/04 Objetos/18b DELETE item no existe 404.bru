@@ -1,0 +1,15 @@
+meta {
+  name: 18b DELETE item no existe 404
+  type: http
+  seq: 15
+}
+
+delete {
+  url: {{baseUrl}}/items/25
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+}

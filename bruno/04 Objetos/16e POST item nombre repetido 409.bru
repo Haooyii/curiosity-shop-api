@@ -1,0 +1,29 @@
+meta {
+  name: 16e POST item nombre repetido 409
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/items
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "sharpshooter",
+    "nameEs": "Desenfunde Rápido",
+    "description": "Objeto de prueba.",
+    "category": "WEAPON",
+    "cost": 3200,
+    "imageUrl": "/img/items/quick-draw.webp",
+    "componentIds": [
+      1
+    ]
+  }
+}
+
+assert {
+  res.status: eq 409
+}

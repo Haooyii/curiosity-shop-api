@@ -1,0 +1,15 @@
+meta {
+  name: 18d DELETE item en una build 409
+  type: http
+  seq: 17
+}
+
+delete {
+  url: {{baseUrl}}/items/7
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 409
+}

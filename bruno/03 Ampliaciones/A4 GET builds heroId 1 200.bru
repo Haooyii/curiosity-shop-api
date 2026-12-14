@@ -1,0 +1,15 @@
+meta {
+  name: A4 GET builds heroId 1 200
+  type: http
+  seq: 14
+}
+
+get {
+  url: {{baseUrl}}/builds?heroId=1
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}

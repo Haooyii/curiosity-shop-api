@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "The Curiosity Shop API",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

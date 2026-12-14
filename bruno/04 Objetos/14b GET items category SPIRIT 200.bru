@@ -1,0 +1,15 @@
+meta {
+  name: 14b GET items category SPIRIT 200
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/items?category=SPIRIT
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}

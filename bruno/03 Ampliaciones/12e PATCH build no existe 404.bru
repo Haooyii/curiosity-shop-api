@@ -1,0 +1,21 @@
+meta {
+  name: 12e PATCH build no existe 404
+  type: http
+  seq: 8
+}
+
+patch {
+  url: {{baseUrl}}/builds/99
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "status": "DRAFT"
+  }
+}
+
+assert {
+  res.status: eq 404
+}

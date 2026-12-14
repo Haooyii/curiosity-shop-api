@@ -1,0 +1,47 @@
+meta {
+  name: 13c PUT build publicada sin objetos en Early 400
+  type: http
+  seq: 11
+}
+
+put {
+  url: {{baseUrl}}/builds/1
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "title": "Muro de línea",
+    "heroId": 1,
+    "type": "TANK",
+    "sections": [
+      {
+        "kind": "EARLY",
+        "name": "Early Game",
+        "description": "Vida pronto para aguantar la línea",
+        "itemIds": []
+      },
+      {
+        "kind": "MID",
+        "name": "Mid Game",
+        "description": "",
+        "itemIds": [
+          13
+        ]
+      },
+      {
+        "kind": "LATE",
+        "name": "Late Game",
+        "description": "",
+        "itemIds": [
+          16
+        ]
+      }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 400
+}

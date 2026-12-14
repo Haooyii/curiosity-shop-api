@@ -1,0 +1,29 @@
+meta {
+  name: 16b POST item precio no permitido 400
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/items
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "X",
+    "nameEs": "Desenfunde Rápido",
+    "description": "Objeto de prueba.",
+    "category": "WEAPON",
+    "cost": 1000,
+    "imageUrl": "/img/items/quick-draw.webp",
+    "componentIds": [
+      1
+    ]
+  }
+}
+
+assert {
+  res.status: eq 400
+}

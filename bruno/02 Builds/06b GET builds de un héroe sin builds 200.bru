@@ -1,0 +1,15 @@
+meta {
+  name: 06b GET builds de un héroe sin builds 200
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/heroes/8/builds
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}

@@ -1,0 +1,15 @@
+meta {
+  name: 07c GET builds type inválido 400
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/builds?type=tank
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 400
+}

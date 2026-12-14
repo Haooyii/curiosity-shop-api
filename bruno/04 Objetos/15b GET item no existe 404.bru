@@ -1,0 +1,15 @@
+meta {
+  name: 15b GET item no existe 404
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/items/99
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+}

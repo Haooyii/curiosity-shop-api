@@ -1,0 +1,58 @@
+meta {
+  name: 09 POST build 201
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/builds
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "title": "Kelvin de apoyo",
+    "heroId": 8,
+    "type": "SPIRIT",
+    "sections": [
+      {
+        "kind": "EARLY",
+        "name": "Early Game",
+        "description": "Vida pronto para aguantar la línea",
+        "itemIds": [
+          9,
+          10
+        ]
+      },
+      {
+        "kind": "MID",
+        "name": "Mid Game",
+        "description": "",
+        "itemIds": [
+          13
+        ]
+      },
+      {
+        "kind": "LATE",
+        "name": "Late Game",
+        "description": "",
+        "itemIds": [
+          16
+        ]
+      },
+      {
+        "kind": "CUSTOM",
+        "name": "Counters",
+        "description": "Contra builds de arma",
+        "itemIds": [
+          14
+        ]
+      }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 201
+}

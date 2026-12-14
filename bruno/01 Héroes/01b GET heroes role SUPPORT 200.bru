@@ -1,0 +1,15 @@
+meta {
+  name: 01b GET heroes role SUPPORT 200
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/heroes?role=SUPPORT
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}

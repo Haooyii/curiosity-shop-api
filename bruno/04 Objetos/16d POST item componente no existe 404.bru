@@ -1,0 +1,29 @@
+meta {
+  name: 16d POST item componente no existe 404
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/items
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "X",
+    "nameEs": "Desenfunde Rápido",
+    "description": "Objeto de prueba.",
+    "category": "WEAPON",
+    "cost": 1600,
+    "imageUrl": "/img/items/quick-draw.webp",
+    "componentIds": [
+      99
+    ]
+  }
+}
+
+assert {
+  res.status: eq 404
+}

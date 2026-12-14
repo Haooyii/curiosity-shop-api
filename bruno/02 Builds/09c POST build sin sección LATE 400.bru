@@ -1,0 +1,42 @@
+meta {
+  name: 09c POST build sin sección LATE 400
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/builds
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "title": "Kelvin de apoyo",
+    "heroId": 8,
+    "type": "SPIRIT",
+    "sections": [
+      {
+        "kind": "EARLY",
+        "name": "Early Game",
+        "description": "Vida pronto para aguantar la línea",
+        "itemIds": [
+          9,
+          10
+        ]
+      },
+      {
+        "kind": "MID",
+        "name": "Mid Game",
+        "description": "",
+        "itemIds": [
+          13
+        ]
+      }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 400
+}

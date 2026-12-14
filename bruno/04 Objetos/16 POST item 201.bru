@@ -1,0 +1,29 @@
+meta {
+  name: 16 POST item 201
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/items
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Quick Draw",
+    "nameEs": "Desenfunde Rápido",
+    "description": "Objeto de prueba.",
+    "category": "WEAPON",
+    "cost": 1600,
+    "imageUrl": "/img/items/quick-draw.webp",
+    "componentIds": [
+      1
+    ]
+  }
+}
+
+assert {
+  res.status: eq 201
+}

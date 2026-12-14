@@ -1,0 +1,15 @@
+meta {
+  name: 07b GET builds type TANK 200
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/builds?type=TANK
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}

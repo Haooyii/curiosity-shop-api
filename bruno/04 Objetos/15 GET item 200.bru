@@ -1,0 +1,15 @@
+meta {
+  name: 15 GET item 200
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/items/5
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}

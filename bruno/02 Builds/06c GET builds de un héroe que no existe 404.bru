@@ -1,0 +1,15 @@
+meta {
+  name: 06c GET builds de un héroe que no existe 404
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/heroes/99/builds
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+}

@@ -1,0 +1,15 @@
+meta {
+  name: 10b DELETE build no existe 404
+  type: http
+  seq: 16
+}
+
+delete {
+  url: {{baseUrl}}/builds/11
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+}

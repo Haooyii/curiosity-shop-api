@@ -1,0 +1,31 @@
+meta {
+  name: 17b PUT item tres componentes 400
+  type: http
+  seq: 11
+}
+
+put {
+  url: {{baseUrl}}/items/25
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Quick Draw",
+    "nameEs": "Desenfunde Rápido",
+    "description": "Objeto de prueba.",
+    "category": "WEAPON",
+    "cost": 6400,
+    "imageUrl": "/img/items/quick-draw.webp",
+    "componentIds": [
+      1,
+      2,
+      3
+    ]
+  }
+}
+
+assert {
+  res.status: eq 400
+}

@@ -1,0 +1,26 @@
+meta {
+  name: 03c POST hero vida 0 400
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/heroes
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Otro",
+    "description": "Manipula el tiempo para atrapar a sus enemigos.",
+    "role": "SOFT_CARRY",
+    "baseHealth": 0,
+    "releaseDate": "2024-08-23",
+    "imageUrl": "/img/heroes/paradox.webp"
+  }
+}
+
+assert {
+  res.status: eq 400
+}

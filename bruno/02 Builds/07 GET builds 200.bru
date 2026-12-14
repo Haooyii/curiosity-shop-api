@@ -1,0 +1,15 @@
+meta {
+  name: 07 GET builds 200
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/builds
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}

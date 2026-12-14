@@ -1,0 +1,30 @@
+meta {
+  name: 17 PUT item 200
+  type: http
+  seq: 10
+}
+
+put {
+  url: {{baseUrl}}/items/25
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Quick Draw",
+    "nameEs": "Desenfunde Rápido",
+    "description": "Objeto de prueba.",
+    "category": "WEAPON",
+    "cost": 3200,
+    "imageUrl": "/img/items/quick-draw.webp",
+    "componentIds": [
+      1,
+      2
+    ]
+  }
+}
+
+assert {
+  res.status: eq 200
+}

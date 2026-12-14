@@ -1,0 +1,15 @@
+meta {
+  name: 18 DELETE item 204
+  type: http
+  seq: 14
+}
+
+delete {
+  url: {{baseUrl}}/items/25
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 204
+}

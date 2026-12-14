@@ -1,0 +1,21 @@
+meta {
+  name: 12 PATCH build a borrador 200
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/builds/1
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "status": "DRAFT"
+  }
+}
+
+assert {
+  res.status: eq 200
+}

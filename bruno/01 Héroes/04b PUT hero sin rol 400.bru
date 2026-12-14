@@ -1,0 +1,26 @@
+meta {
+  name: 04b PUT hero sin rol 400
+  type: http
+  seq: 11
+}
+
+put {
+  url: {{baseUrl}}/heroes/9
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Paradox",
+    "description": "Manipula el tiempo para atrapar a sus enemigos.",
+    "role": null,
+    "baseHealth": 700,
+    "releaseDate": "2024-08-23",
+    "imageUrl": "/img/heroes/paradox.webp"
+  }
+}
+
+assert {
+  res.status: eq 400
+}

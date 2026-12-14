@@ -1,0 +1,19 @@
+meta {
+  name: 12d PATCH sin estado 400
+  type: http
+  seq: 7
+}
+
+patch {
+  url: {{baseUrl}}/builds/1
+  body: json
+  auth: none
+}
+
+body:json {
+  {}
+}
+
+assert {
+  res.status: eq 400
+}
